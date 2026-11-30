@@ -75,18 +75,13 @@ footer{padding:28px 0;color:var(--muted);font-size:11px;display:flex;justify-con
   const now=new Date();
   const from=new Date(now.getTime()-12*60*60*1000);
   const to=new Date(now.getTime()+35*24*60*60*1000);
-  const months=[];
-  const cursor=new Date(from.getFullYear(),from.getMonth(),1);
-  const last=new Date(to.getFullYear(),to.getMonth(),1);
-  while(cursor<=last){
-   months.push(String(cursor.getFullYear())+String(cursor.getMonth()+1).padStart(2,'0'));
-   cursor.setMonth(cursor.getMonth()+1);
-  }
+  const years=[];
+  for(let year=from.getFullYear();year<=to.getFullYear();year++)years.push(String(year));
   await Promise.all(Object.keys(leagues).map(async league=>{
    if(!force&&cache[league])return;
    try{
-    const batches=await Promise.all(months.map(async month=>{
-     const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(league)+'/scoreboard?dates='+month+'&limit=500';
+    const batches=await Promise.all(years.map(async year=>{
+     const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(league)+'/scoreboard?dates='+year+'&limit=500';
      const response=await fetch(url,{headers:{'Accept':'application/json'}});
      if(!response.ok)throw new Error('HTTP '+response.status);
      const data=await response.json();
