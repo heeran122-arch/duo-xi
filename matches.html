@@ -78,12 +78,25 @@ footer{padding:28px 0;color:var(--muted);font-size:11px;display:flex;justify-con
   const now=new Date();
   const from=new Date(now.getTime()-12*60*60*1000);
   const to=new Date(now.getTime()+35*24*60*60*1000);
+  // Build ESPN date keys using Pacific calendar dates, regardless of the
+  // visitor's device timezone. ESPN's dates parameter expects YYYYMMDD.
+  const pacificParts=date=>{
+   const parts=new Intl.DateTimeFormat('en-US',{
+    timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'
+   }).formatToParts(date);
+   const values={};
+   parts.forEach(part=>{if(part.type!=='literal')values[part.type]=part.value;});
+   return {year:Number(values.year),month:Number(values.month),day:Number(values.day)};
+  };
+  const first=pacificParts(from),last=pacificParts(to);
+  const day=new Date(Date.UTC(first.year,first.month-1,first.day));
+  const lastDay=Date.UTC(last.year,last.month-1,last.day);
   const days=[];
-  const day=new Date(from);
-  day.setHours(0,0,0,0);
-  while(day<=to){
-   days.push(day.getFullYear()+String(day.getMonth()+1).padStart(2,'0')+String(day.getDate()).padStart(2,'0'));
-   day.setDate(day.getDate()+1);
+  while(day.getTime()<=lastDay){
+   days.push(String(day.getUTCFullYear())+
+    String(day.getUTCMonth()+1).padStart(2,'0')+
+    String(day.getUTCDate()).padStart(2,'0'));
+   day.setUTCDate(day.getUTCDate()+1);
   }
   try{
    const all=[];
@@ -103,7 +116,7 @@ footer{padding:28px 0;color:var(--muted);font-size:11px;display:flex;justify-con
    cache[league]=[...unique.values()]
     .filter(event=>new Date(event.date)>=from&&new Date(event.date)<=to)
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
-   status.textContent='ESPN · '+cache[league].length+' fixtures found for '+leagues[league]+' · Updated '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date());
+   status.textContent='ESPN · '+cache[league].length+' fixtures found for '+leagues[league]+' · Updated '+new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date());
   }catch(error){
    cache[league]={error:true};
    status.textContent='Could not load '+leagues[league]+' from ESPN. Try REFRESH.';
