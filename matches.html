@@ -69,45 +69,54 @@ footer{padding:28px 0;color:var(--muted);font-size:11px;display:flex;justify-con
    return '<article class="fixture"><div class="meta"><span>'+esc(fmtDate(e.date))+'</span><span>'+esc(fmtTime(e.date))+'</span></div><div class="teams"><span>'+esc(teams.home)+'</span><b class="vs">VS</b><span>'+esc(teams.away)+'</span></div><div class="meta" style="margin:10px 0 0"><span>'+esc(state)+'</span><span>ESPN</span></div></article>';
   }).join('');
  }
- async function loadAll(force=false){
-  refresh.disabled=true;refresh.textContent='UPDATING…';
-  status.textContent='Checking ESPN schedule feeds…';
+ async function loadLeague(league,force=false){
+  if(!force&&Array.isArray(cache[league])){render();return;}
+  cache[league]=null;
+  render();
+  status.textContent='Loading '+leagues[league]+' fixtures from ESPN…';
+  refresh.disabled=true;refresh.textContent='LOADING…';
   const now=new Date();
   const from=new Date(now.getTime()-12*60*60*1000);
   const to=new Date(now.getTime()+35*24*60*60*1000);
-  const years=[];
-  for(let year=from.getFullYear();year<=to.getFullYear();year++)years.push(String(year));
-  await Promise.all(Object.keys(leagues).map(async league=>{
-   if(!force&&cache[league])return;
-   try{
-    const batches=await Promise.all(years.map(async year=>{
-     const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(league)+'/scoreboard?dates='+year+'&limit=500';
-     const response=await fetch(url,{headers:{'Accept':'application/json'}});
-     if(!response.ok)throw new Error('HTTP '+response.status);
+  const days=[];
+  const day=new Date(from);
+  day.setHours(0,0,0,0);
+  while(day<=to){
+   days.push(day.getFullYear()+String(day.getMonth()+1).padStart(2,'0')+String(day.getDate()).padStart(2,'0'));
+   day.setDate(day.getDate()+1);
+  }
+  try{
+   const all=[];
+   for(let i=0;i<days.length;i+=5){
+    const batch=await Promise.all(days.slice(i,i+5).map(async date=>{
+     const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(league)+'/scoreboard?dates='+date+'&limit=100';
+     const response=await fetch(url);
+     if(!response.ok)throw new Error('ESPN HTTP '+response.status);
      const data=await response.json();
      if(!Array.isArray(data.events))throw new Error('Unexpected ESPN response');
      return data.events;
     }));
-    const unique=new Map();
-    batches.flat().forEach(event=>{
-     if(event.id&&event.date)unique.set(event.id,event);
-    });
-    cache[league]=[...unique.values()]
-     .filter(event=>new Date(event.date)>=from&&new Date(event.date)<=to)
-     .sort((a,b)=>new Date(a.date)-new Date(b.date));
-   }catch(err){cache[league]={error:true};}
-  }));
-  const ok=Object.values(cache).filter(value=>Array.isArray(value)).length;
-  const total=Object.values(cache).reduce((count,value)=>count+(Array.isArray(value)?value.length:0),0);
-  status.textContent='ESPN checked '+ok+'/'+Object.keys(leagues).length+' leagues · '+total+' fixtures found · Updated '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date());
+    all.push(...batch.flat());
+   }
+   const unique=new Map();
+   all.forEach(event=>{if(event.id&&event.date)unique.set(event.id,event);});
+   cache[league]=[...unique.values()]
+    .filter(event=>new Date(event.date)>=from&&new Date(event.date)<=to)
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+   status.textContent='ESPN · '+cache[league].length+' fixtures found for '+leagues[league]+' · Updated '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date());
+  }catch(error){
+   cache[league]={error:true};
+   status.textContent='Could not load '+leagues[league]+' from ESPN. Try REFRESH.';
+  }
   render();refresh.disabled=false;refresh.textContent='REFRESH';
  }
+ async function loadAll(force=false){await loadLeague(selected,force);}
  buttons.forEach(button=>button.addEventListener('click',()=>{
   buttons.forEach(item=>item.classList.toggle('active',item===button));
-  selected=button.dataset.league;render();
+  selected=button.dataset.league;loadLeague(selected);
  }));
- refresh.addEventListener('click',()=>loadAll(true));
+ refresh.addEventListener('click',()=>loadLeague(selected,true));
  loadAll();
- setInterval(()=>loadAll(true),15*60*1000);
+ setInterval(()=>loadLeague(selected,true),15*60*1000);
 })();
 </script></body></html>
