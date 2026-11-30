@@ -18,72 +18,88 @@ main{padding-bottom:65px}.page-hero{padding:65px 0 35px}.eyebrow{color:var(--gre
 footer{padding:28px 0;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line)}
 @media(max-width:760px){nav{display:none}.mobile{display:flex;gap:12px;flex-wrap:wrap;font-size:10px}.top{padding:15px 0;align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.owner-grid{grid-template-columns:1fr}.page-hero{padding-top:45px}.page-hero h1{letter-spacing:-3px}footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style><title>Matches | DUO XI</title><meta name="description" content="Upcoming football fixtures from major leagues and competitions."></head><body><header class="wrap top"><a class="logo" href="index.html">DUO<span>XI</span></a><nav><a href="index.html">HOME</a><a href="matches.html">MATCHES</a><a href="news.html">NEWS</a><a href="clubs.html">CLUBS</a><a href="about.html">ABOUT</a></nav><div class="mobile"><a href="index.html">HOME</a><a href="matches.html">MATCHES</a><a href="news.html">NEWS</a><a href="clubs.html">CLUBS</a><a href="about.html">ABOUT</a></div></header><main class="wrap"><section class="page-hero"><div class="eyebrow">FIXTURES / THE SCHEDULE</div><h1>UP NEXT.<br><span style="color:var(--green)">YOUR FOOTBALL.</span></h1><p>Upcoming games selected and updated by DUO XI. Fixtures are listed in Pacific Time (PT).</p></section><section class="section"><h2>Upcoming matches</h2><div class="panel"><div class="tabs"><button class="tab active" data-league="eng.1">PREMIER LEAGUE</button><button class="tab" data-league="esp.1">LA LIGA</button><button class="tab" data-league="ita.1">SERIE A</button><button class="tab" data-league="ger.1">BUNDESLIGA</button><button class="tab" data-league="uefa.champions">CHAMPIONS LEAGUE</button><button class="tab" data-league="usa.1">MLS</button></div><div id="fixtures" class="list" aria-live="polite"></div><p class="state">Manually updated: November 29, 2026. Showing confirmed fixtures across multiple dates. Kickoff times are Pacific Time (PT) and may change.</p></div></section></main><footer class="wrap"><span>© 2026 DUO XI. ALL RIGHTS RESERVED.</span><span>MORE THAN 90 MINUTES.</span></footer><script>
+</style><title>Matches | DUO XI</title><meta name="description" content="Upcoming football fixtures from major leagues and competitions."></head><body><header class="wrap top"><a class="logo" href="index.html">DUO<span>XI</span></a><nav><a href="index.html">HOME</a><a href="matches.html">MATCHES</a><a href="news.html">NEWS</a><a href="clubs.html">CLUBS</a><a href="about.html">ABOUT</a></nav><div class="mobile"><a href="index.html">HOME</a><a href="matches.html">MATCHES</a><a href="news.html">NEWS</a><a href="clubs.html">CLUBS</a><a href="about.html">ABOUT</a></div></header><main class="wrap"><section class="page-hero"><div class="eyebrow">FIXTURES / THE SCHEDULE</div><h1>UP NEXT.<br><span style="color:var(--green)">YOUR FOOTBALL.</span></h1><p>Upcoming games selected and updated by DUO XI. Fixtures are listed in Pacific Time (PT).</p></section><section class="section"><h2>Upcoming matches</h2><div class="panel"><div class="tabs">
+<button class="tab active" data-league="eng.1">PREMIER LEAGUE</button>
+<button class="tab" data-league="esp.1">LA LIGA</button>
+<button class="tab" data-league="ita.1">SERIE A</button>
+<button class="tab" data-league="ger.1">BUNDESLIGA</button>
+<button class="tab" data-league="uefa.champions">CHAMPIONS LEAGUE</button>
+<button class="tab" data-league="usa.1">MLS</button>
+<button class="tab" data-league="mex.1">LIGA MX</button>
+</div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+<span id="feed-status" class="sub" role="status">Connecting to ESPN schedule…</span>
+<button class="refresh" id="refresh-fixtures" type="button">REFRESH</button>
+</div><div id="fixtures" class="list" aria-live="polite"><p class="state">Loading real fixtures from ESPN…</p></div>
+<p class="state">Schedule data: ESPN. Kickoff times are shown in Pacific Time. ESPN's public data feed is unofficial and may not cover every competition or future match. If a league feed is unavailable, DUO XI will say so instead of inventing fixtures.</p></div></section></main><footer class="wrap"><span>© 2026 DUO XI. ALL RIGHTS RESERVED.</span><span>MORE THAN 90 MINUTES.</span></footer>
+<script>
 (()=> {
  const root=document.getElementById('fixtures');
+ const status=document.getElementById('feed-status');
  const buttons=[...document.querySelectorAll('.tab')];
- const fixtures=[
-  // Premier League: December 1-13, 2026
-  {league:'eng.1',date:'2026-12-01',time:'12:00 PM',home:'Coventry City',away:'Ipswich Town'},
-  {league:'eng.1',date:'2026-12-02',time:'11:30 AM',home:'Chelsea',away:'Crystal Palace'},
-  {league:'eng.1',date:'2026-12-02',time:'11:30 AM',home:'Hull City',away:'Nottingham Forest'},
-  {league:'eng.1',date:'2026-12-02',time:'11:30 AM',home:'Liverpool',away:'Sunderland'},
-  {league:'eng.1',date:'2026-12-02',time:'11:30 AM',home:'Manchester City',away:'Leeds United'},
-  {league:'eng.1',date:'2026-12-02',time:'12:15 PM',home:'Bournemouth',away:'Brighton'},
-  {league:'eng.1',date:'2026-12-02',time:'12:15 PM',home:'Aston Villa',away:'Everton'},
-  {league:'eng.1',date:'2026-12-02',time:'12:15 PM',home:'Brentford',away:'Arsenal'},
-  {league:'eng.1',date:'2026-12-02',time:'12:15 PM',home:'Newcastle United',away:'Manchester United'},
-  {league:'eng.1',date:'2026-12-03',time:'12:00 PM',home:'Tottenham Hotspur',away:'Fulham'},
-  {league:'eng.1',date:'2026-12-05',time:'4:30 AM',home:'Chelsea',away:'Liverpool'},
-  {league:'eng.1',date:'2026-12-05',time:'7:00 AM',home:'Aston Villa',away:'Crystal Palace'},
-  {league:'eng.1',date:'2026-12-05',time:'7:00 AM',home:'Bournemouth',away:'Hull City'},
-  {league:'eng.1',date:'2026-12-05',time:'7:00 AM',home:'Manchester United',away:'Coventry City'},
-  {league:'eng.1',date:'2026-12-05',time:'7:00 AM',home:'Leeds United',away:'Ipswich Town'},
-  {league:'eng.1',date:'2026-12-05',time:'9:30 AM',home:'Nottingham Forest',away:'Brighton'},
-  {league:'eng.1',date:'2026-12-05',time:'12:00 PM',home:'Brentford',away:'Manchester City'},
-  {league:'eng.1',date:'2026-12-06',time:'6:00 AM',home:'Everton',away:'Fulham'},
-  {league:'eng.1',date:'2026-12-06',time:'6:00 AM',home:'Newcastle United',away:'Sunderland'},
-  {league:'eng.1',date:'2026-12-06',time:'8:30 AM',home:'Tottenham Hotspur',away:'Arsenal'},
-  {league:'eng.1',date:'2026-12-12',time:'9:30 AM',home:'Manchester City',away:'Chelsea'},
-  {league:'eng.1',date:'2026-12-13',time:'6:00 AM',home:'Arsenal',away:'Bournemouth'},
-  {league:'eng.1',date:'2026-12-13',time:'6:00 AM',home:'Brighton',away:'Everton'},
-  {league:'eng.1',date:'2026-12-13',time:'6:00 AM',home:'Sunderland',away:'Nottingham Forest'},
-  {league:'eng.1',date:'2026-12-13',time:'8:30 AM',home:'Coventry City',away:'Aston Villa'},
-  // La Liga: December 2-13, 2026
-  {league:'esp.1',date:'2026-12-02',time:'10:00 AM',home:'Real Sociedad',away:'Real Madrid'},
-  {league:'esp.1',date:'2026-12-02',time:'12:30 PM',home:'Barcelona',away:'Atlético Madrid'},
-  {league:'esp.1',date:'2026-12-04',time:'12:00 PM',home:'Alavés',away:'Espanyol'},
-  {league:'esp.1',date:'2026-12-05',time:'5:00 AM',home:'Racing Santander',away:'Deportivo La Coruña'},
-  {league:'esp.1',date:'2026-12-05',time:'7:15 AM',home:'Rayo Vallecano',away:'Levante'},
-  {league:'esp.1',date:'2026-12-05',time:'9:30 AM',home:'Villarreal',away:'Real Sociedad'},
-  {league:'esp.1',date:'2026-12-05',time:'12:00 PM',home:'Barcelona',away:'Celta Vigo'},
-  {league:'esp.1',date:'2026-12-06',time:'5:00 AM',home:'Osasuna',away:'Elche'},
-  {league:'esp.1',date:'2026-12-06',time:'7:15 AM',home:'Athletic Club',away:'Real Madrid'},
-  {league:'esp.1',date:'2026-12-06',time:'9:30 AM',home:'Getafe',away:'Valencia'},
-  {league:'esp.1',date:'2026-12-06',time:'12:00 PM',home:'Atlético Madrid',away:'Real Betis'},
-  {league:'esp.1',date:'2026-12-07',time:'12:00 PM',home:'Sevilla',away:'Málaga'},
-  {league:'esp.1',date:'2026-12-09',time:'11:00 AM',home:'Rayo Vallecano',away:'Athletic Club'},
-  {league:'esp.1',date:'2026-12-11',time:'12:00 PM',home:'Elche',away:'Sevilla'},
-  {league:'esp.1',date:'2026-12-12',time:'5:00 AM',home:'Levante',away:'Alavés'},
-  {league:'esp.1',date:'2026-12-12',time:'7:15 AM',home:'Villarreal',away:'Rayo Vallecano'},
-  {league:'esp.1',date:'2026-12-12',time:'9:30 AM',home:'Málaga',away:'Barcelona'},
-  {league:'esp.1',date:'2026-12-12',time:'12:00 PM',home:'Real Betis',away:'Racing Santander'},
-  {league:'esp.1',date:'2026-12-13',time:'5:00 AM',home:'Atlético Madrid',away:'Valencia'},
-  {league:'esp.1',date:'2026-12-13',time:'7:15 AM',home:'Deportivo La Coruña',away:'Athletic Club'},
-  {league:'esp.1',date:'2026-12-13',time:'9:30 AM',home:'Real Sociedad',away:'Getafe'},
-  {league:'esp.1',date:'2026-12-13',time:'12:00 PM',home:'Real Madrid',away:'Osasuna'}
- ];
- const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const formatDate=value=>new Date(value+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
- function render(league){
-  const selected=fixtures.filter(f=>f.league===league);
-  if(!selected.length){root.innerHTML='<p class="state">DUO XI has not added fixtures for this competition yet. Check back after the next monthly update.</p>';return;}
-  root.innerHTML=selected.map(f=>'<article class="fixture"><div class="meta"><span>'+formatDate(f.date)+'</span><span>'+f.time+' PT</span></div><div class="teams"><span>'+escapeHTML(f.home)+'</span><b class="vs">VS</b><span>'+escapeHTML(f.away)+'</span></div></article>').join('');
+ const refresh=document.getElementById('refresh-fixtures');
+ const leagues={
+  'eng.1':'Premier League',
+  'esp.1':'La Liga',
+  'ita.1':'Serie A',
+  'ger.1':'Bundesliga',
+  'uefa.champions':'UEFA Champions League',
+  'usa.1':'MLS',
+  'mex.1':'Liga MX'
+ };
+ let selected='eng.1';
+ let cache={};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmtDate=d=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date(d));
+ const fmtTime=d=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(d));
+ function getTeams(event){
+  const comp=event.competitions?.[0];
+  const teams=comp?.competitors||[];
+  const home=teams.find(t=>t.homeAway==='home')||teams[0];
+  const away=teams.find(t=>t.homeAway==='away')||teams[1];
+  return {home:home?.team?.displayName||home?.team?.name||'TBA',away:away?.team?.displayName||away?.team?.name||'TBA'};
+ }
+ function render(){
+  const events=cache[selected];
+  if(!events){root.innerHTML='<p class="state">Loading '+esc(leagues[selected])+' fixtures from ESPN…</p>';return;}
+  if(events.error){root.innerHTML='<p class="state">ESPN did not return a usable schedule for this competition right now. No fixtures have been made up. Try refreshing later.</p>';return;}
+  if(!events.length){root.innerHTML='<p class="state">ESPN currently has no upcoming fixtures listed for '+esc(leagues[selected])+'. Try refreshing later.</p>';return;}
+  root.innerHTML=events.map(e=>{
+   const teams=getTeams(e);
+   const state=e.status?.type?.shortDetail||e.status?.type?.detail||'Scheduled';
+   return '<article class="fixture"><div class="meta"><span>'+esc(fmtDate(e.date))+'</span><span>'+esc(fmtTime(e.date))+'</span></div><div class="teams"><span>'+esc(teams.home)+'</span><b class="vs">VS</b><span>'+esc(teams.away)+'</span></div><div class="meta" style="margin:10px 0 0"><span>'+esc(state)+'</span><span>ESPN</span></div></article>';
+  }).join('');
+ }
+ async function loadAll(force=false){
+  refresh.disabled=true;refresh.textContent='UPDATING…';
+  status.textContent='Checking ESPN schedule feeds…';
+  const now=new Date();
+  const from=new Date(now.getTime()-12*60*60*1000);
+  const to=new Date(now.getTime()+35*24*60*60*1000);
+  const ymd=d=>d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
+  const dates=ymd(from)+'-'+ymd(to);
+  await Promise.all(Object.keys(leagues).map(async league=>{
+   if(!force&&cache[league])return;
+   const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(league)+'/scoreboard?dates='+dates+'&limit=500';
+   try{
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    if(!Array.isArray(data.events))throw new Error('Unexpected ESPN response');
+    cache[league]=data.events.filter(e=>e.date&&new Date(e.date)>=new Date(now.getTime()-12*60*60*1000))
+      .sort((a,b)=>new Date(a.date)-new Date(b.date));
+   }catch(err){cache[league]={error:true};}
+  }));
+  const ok=Object.values(cache).filter(v=>Array.isArray(v)).length;
+  const total=Object.values(cache).reduce((n,v)=>n+(Array.isArray(v)?v.length:0),0);
+  status.textContent='ESPN checked '+ok+'/'+Object.keys(leagues).length+' leagues · '+total+' fixtures found · Updated '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date());
+  render();refresh.disabled=false;refresh.textContent='REFRESH';
  }
  buttons.forEach(button=>button.addEventListener('click',()=>{
   buttons.forEach(item=>item.classList.toggle('active',item===button));
-  render(button.dataset.league);
+  selected=button.dataset.league;render();
  }));
- render('eng.1');
+ refresh.addEventListener('click',()=>loadAll(true));
+ loadAll();
+ setInterval(()=>loadAll(true),15*60*1000);
 })();
 </script></body></html>
